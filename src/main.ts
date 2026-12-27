@@ -79,7 +79,7 @@ export default class FolderOverviewPlugin extends Plugin {
 	): Promise<void> {
 		const lifecycle = new OverviewBlockLifecycle(el, () => {
 			new FolderOverviewSettings(
-				this.app, this, parseYaml(source), ctx, el,
+				this.app, this, parseYaml(source) as defaultOverviewSettings, ctx, el,
 				this.settings.defaultOverviewSettings,
 			).open();
 		});
@@ -107,7 +107,7 @@ export default class FolderOverviewPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const data = await this.loadData();
+		const data = await this.loadData() as Partial<typeof DEFAULT_SETTINGS> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
 
 		if (!this.settings.defaultOverviewSettings) {
