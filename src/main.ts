@@ -32,7 +32,6 @@ export default class FolderOverviewPlugin extends Plugin {
 	async onload(): Promise<void> {
 		await this.loadSettings();
 		this.addSettingTab(this.settingsTab);
-		this.settingsTab.display();
 		registerOverviewCommands(this);
 
 		this.app.workspace.onLayoutReady(async () => {

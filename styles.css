@@ -7,19 +7,23 @@
     display: none;
 }
 
-.fn-folder-overview-collapse-icon {
-    display: block !important;
+/*
+ * The folder arrows show even under themes that hide the file explorer arrows, such as ITS
+ * (body:not(.folder-arrow-display) .nav-folder .tree-item-icon.collapse-icon).
+ * A folder holding only its folder note keeps its arrow hidden (fn-has-no-files).
+ */
+.folder-overview .nav-folder > .nav-folder-title:not(.fn-has-no-files) > .fn-folder-overview-collapse-icon {
+    display: block;
 }
 
 .fn-has-no-files .collapse-icon {
-    display: none !important;
+    display: none;
 }
 
-.folder-overview-list {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 1.200 !important;
-    padding-top: 1.200 !important;
+/* Beats the core rule .markdown-rendered ul. */
+.folder-overview .folder-overview-list {
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
 .folder-overview-list-item {
@@ -30,8 +34,10 @@
     color: var(--text-faint);
 }
 
-.folder-list::marker {
-    color: var(--text-normal) !important;
+/* Beats themes that hide list markers, such as ITS (body:not(.list-default-bullet) ul > li:not(.task-list-item)::marker). */
+.folder-list::marker,
+.folder-overview .folder-overview-list.folder-list::marker {
+    color: var(--text-normal);
 }
 
 .folder-overview-grid {
@@ -49,7 +55,7 @@
 }
 
 .folder-overview-grid-item-article a {
-    text-decoration: none !important;
+    text-decoration: none;
 }
 
 .folder-overview-grid-item-article h1 {
@@ -61,6 +67,11 @@
     flex: 1 1 auto;
     margin-right: 1.200rem;
     margin-bottom: 1.200rem;
+}
+
+.fv-slider-value {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
 }
 
 .overview-setting-item-fv {
