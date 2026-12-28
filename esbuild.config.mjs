@@ -11,7 +11,7 @@ if you want to view the source, please visit the github repository of this plugi
 
 const prod = (process.argv[2] === 'production');
 
-esbuild.build({
+const options = {
 	banner: {
 		js: banner,
 	},
@@ -33,11 +33,24 @@ esbuild.build({
 		'@lezer/lr',
 		...builtinModules],
 	format: 'cjs',
-	watch: !prod,
 	target: 'es2018',
 	logLevel: 'info',
 	sourcemap: prod ? false : 'inline',
 	treeShaking: true,
 	outfile: './src/obsidian-folder-overview/main.js',
 	conditions: ['types'],
-}).catch(() => process.exit(1));
+};
+
+async function run() {
+	if (prod) {
+		await esbuild.build(options);
+	} else if (esbuild.context) {
+		const context = await esbuild.context(options);
+		await context.watch();
+	} else {
+		// esbuild before 0.17 has no context(), and watches through this option instead.
+		await esbuild.build({ ...options, watch: true });
+	}
+}
+
+run().catch(() => process.exit(1));
