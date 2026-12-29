@@ -1,0 +1,31 @@
+# This plugin uses code of Folder notes, so it can only be built inside that repository.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Folder notes
+        uses: actions/checkout@v7
+        with:
+          repository: LostPaul/obsidian-folder-notes
+      - name: Check out this repository as its submodule
+        uses: actions/checkout@v7
+        with:
+          path: src/obsidian-folder-overview
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run fn-build
+      - run: npm run fv-build
+      - run: npm test
