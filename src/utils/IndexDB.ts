@@ -1,4 +1,4 @@
-import { type TFile, Notice } from 'obsidian';
+import { TFile, Notice } from 'obsidian';
 import type FolderOverviewPlugin from '../main';
 import type FolderNotesPlugin from '../../../main';
 import { hasOverviewYaml } from '../FolderOverview';
@@ -10,6 +10,7 @@ export class FvIndexDB {
 	keyPath = 'sourcePath';
 	active = false;
 	private indexDB: IDBDatabase | null = null;
+	private followsChanges = false;
 	plugin: FolderOverviewPlugin | FolderNotesPlugin;
 
 	constructor(plugin: FolderOverviewPlugin | FolderNotesPlugin) {
@@ -18,6 +19,7 @@ export class FvIndexDB {
 
 	init(showNotice: boolean): void {
 		this.active = true;
+		this.followChanges();
 		const openRequest = indexedDB.open(this.name, this.version);
 
 		openRequest.onupgradeneeded = (event): void => {
@@ -28,7 +30,6 @@ export class FvIndexDB {
 				db.createObjectStore(this.storeName, { keyPath: this.keyPath });
 			}
 			this.indexDB = db;
-			this.indexFiles(showNotice);
 		};
 
 		openRequest.onsuccess = (event): void => {
@@ -55,6 +56,23 @@ export class FvIndexDB {
 				};
 			}
 		};
+	}
+
+	// Without this, the index only knows the notes that had an overview when it was made.
+	private followChanges(): void {
+		if (this.followsChanges) return;
+		this.followsChanges = true;
+		const { plugin } = this;
+
+		plugin.registerEvent(plugin.app.metadataCache.on('changed', (file, data) => {
+			if (data.includes('```folder-overview')) this.addNote(file);
+		}));
+
+		plugin.registerEvent(plugin.app.vault.on('rename', async (file, oldPath) => {
+			if (!(file instanceof TFile) || !await this.getNote(oldPath)) return;
+			this.removeNote(oldPath);
+			this.addNote(file);
+		}));
 	}
 
 	async indexFiles(showNotice: boolean): Promise<void> {
