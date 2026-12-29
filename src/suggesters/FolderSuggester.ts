@@ -6,8 +6,6 @@ export enum FileSuggestMode {
 	ScriptFiles,
 }
 
-const MAX_LOADED_FILES = 100;
-
 export class FolderSuggest extends AbstractInputSuggest<TFolder> {
 	plugin: FolderOverviewPlugin | FolderNotesPlugin;
 	constructor(
@@ -25,9 +23,9 @@ export class FolderSuggest extends AbstractInputSuggest<TFolder> {
 		const lower_input_str = input_str.toLowerCase();
 		let files: TAbstractFile[] = [];
 		if (this.folder) {
-			files = this.folder.children.slice(0, MAX_LOADED_FILES);
+			files = this.folder.children;
 		} else {
-			files = this.plugin.app.vault.getAllLoadedFiles().slice(0, MAX_LOADED_FILES);
+			files = this.plugin.app.vault.getAllLoadedFiles();
 		}
 
 		// @ts-expect-error Manually add item to the list
