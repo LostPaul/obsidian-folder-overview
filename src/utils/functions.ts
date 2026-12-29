@@ -117,7 +117,7 @@ export function buildYamlConfig(
 		title: yaml?.title ?? defaultSettings.title,
 		showTitle: yaml?.showTitle ?? defaultSettings.showTitle,
 		depth: yaml?.depth ?? defaultSettings.depth,
-		style: yaml?.style ?? 'list',
+		style: yaml?.style ?? defaultSettings.style,
 		includeTypes: includeTypesParam.map((type) =>
 			type.toLowerCase(),
 		) as includeTypes[],
