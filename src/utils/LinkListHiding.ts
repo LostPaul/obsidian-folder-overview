@@ -9,6 +9,7 @@ import {
 import type { Plugin } from 'obsidian';
 
 const HIDDEN_CLASS = 'fv-hide-overview';
+const LIST_SECTION_SELECTOR = '.el-ul';
 const ITEM_SELECTOR = '.fv-link-list-item';
 const MARKER_SELECTOR = `${ITEM_SELECTOR}, .fv-link-list-start, .fv-link-list-end`;
 
@@ -25,12 +26,19 @@ export function registerLinkListHiding(plugin: Plugin): void {
 
 function hideRenderedItems(el: HTMLElement): void {
 	el.querySelectorAll(ITEM_SELECTOR).forEach((marker) => {
-		let parent = marker.parentElement;
-		while (parent && el.contains(parent)) {
-			if (parent.matches('li, .el-ul')) parent.classList.add(HIDDEN_CLASS);
-			parent = parent.parentElement;
-		}
+		const item = marker.closest('li');
+		if (item && el.contains(item)) item.classList.add(HIDDEN_CLASS);
 	});
+
+	const sections = [...el.querySelectorAll(LIST_SECTION_SELECTOR)];
+	if (el.matches(LIST_SECTION_SELECTOR)) sections.push(el);
+	for (const section of sections) {
+		// Markdown joins the link list and a list of the user next to it into one list.
+		const items = [...section.querySelectorAll(':scope > ul > li')];
+		if (items.length > 0 && items.every((item) => item.classList.contains(HIDDEN_CLASS))) {
+			section.classList.add(HIDDEN_CLASS);
+		}
+	}
 }
 
 /**
