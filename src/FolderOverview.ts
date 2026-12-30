@@ -198,7 +198,7 @@ export class FolderOverview {
 	}
 
 	private parseYamlOrUseDefault(source: string): defaultOverviewSettings {
-		let yaml: defaultOverviewSettings = parseYaml(source);
+		let yaml = parseYaml(source) as defaultOverviewSettings | null;
 		if (!yaml) {
 			yaml = {} as defaultOverviewSettings;
 		}
@@ -610,7 +610,7 @@ export async function getOverviews(
 				.replace(/^> ```folder-overview\n/, '')
 				.replace(/```$/, '')
 				.replace(/^> ?/gm, '');
-			const yaml = parseYaml(cleanedBlock);
+			const yaml = parseYaml(cleanedBlock) as defaultOverviewSettings | null;
 			if (yaml) {
 				yaml.isInCallout = true;
 				overviews.push(yaml);
@@ -620,7 +620,9 @@ export async function getOverviews(
 
 	if (!yamlBlocks) return overviews;
 	for (const block of yamlBlocks) {
-		const yaml = parseYaml(block.replace('```folder-overview\n', '').replace('```', ''));
+		const yaml = parseYaml(
+			block.replace('```folder-overview\n', '').replace('```', ''),
+		) as defaultOverviewSettings | null;
 		if (!yaml) continue;
 		overviews.push(yaml);
 	}

@@ -173,7 +173,7 @@ export async function updateYamlById(
 
 		for (const block of yamlBlocks) {
 			const cleanedBlock = cleanYamlBlock(block, isCallout);
-			const yaml = parseYaml(cleanedBlock);
+			const yaml = parseYaml(cleanedBlock) as defaultOverviewSettings | null;
 			if (!yaml) continue;
 
 			if (yaml.id === overviewId) {
