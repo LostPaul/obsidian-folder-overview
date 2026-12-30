@@ -55,7 +55,7 @@ export class FolderOverviewSettings extends Modal {
 				title: yaml?.title ?? defaultSettings.title,
 				showTitle: yaml?.showTitle ?? defaultSettings.showTitle,
 				depth: yaml?.depth ?? defaultSettings.depth,
-				style: yaml?.style ?? 'list',
+				style: yaml?.style ?? defaultSettings.style,
 				includeTypes: includeTypes.map((type) => type.toLowerCase()) as includeTypes[],
 				disableFileTag: yaml?.disableFileTag ?? defaultSettings.disableFileTag,
 				sortBy: yaml?.sortBy ?? defaultSettings.sortBy,
