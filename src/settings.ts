@@ -1,7 +1,8 @@
 ﻿import {
 	normalizePath, PluginSettingTab,
-	Setting, TFolder,
+	Setting, TFolder, requireApiVersion,
 	type MarkdownPostProcessorContext,
+	type SliderComponent,
 	type TFile,
 } from 'obsidian';
 import {
@@ -76,6 +77,7 @@ export class SettingsTab extends PluginSettingTab {
 
 	display(): void {
 		const { containerEl } = this;
+		containerEl.empty();
 		containerEl.createEl('h3', { text: 'Global settings' });
 
 		new Setting(containerEl)
@@ -113,17 +115,30 @@ export class SettingsTab extends PluginSettingTab {
 		span.setAttr('style', `color: ${accentColor};`);
 		pEl.appendChild(span);
 
-		this.display = this.display.bind(this);
+		this.renderOverviewSettings();
+	}
 
+	// Also called after a change, so it leaves the rest of the tab alone.
+	private renderOverviewSettings = (): void => {
 		createOverviewSettings(
-			containerEl,
+			this.containerEl,
 			this.plugin.settings.defaultOverviewSettings,
 			this.plugin,
 			this.plugin.settings.defaultOverviewSettings,
-			this.display, undefined, undefined,
+			this.renderOverviewSettings, undefined, undefined,
 			undefined, this,
 		);
-	}
+	};
+}
+
+// Obsidian shows the value next to the slider only since 1.13.
+function showSliderValue(slider: SliderComponent): void {
+	if (requireApiVersion('1.13.0')) return;
+
+	const { sliderEl } = slider;
+	const valueEl = createSpan({ cls: 'fv-slider-value', text: sliderEl.value });
+	sliderEl.before(valueEl);
+	sliderEl.addEventListener('input', () => valueEl.setText(sliderEl.value));
 }
 
 const createOrReplaceSetting = (
@@ -274,11 +289,10 @@ export async function createOverviewSettings(
 		new Setting(settingEl)
 			.setName('Title size')
 			.setDesc('The larger the number, the smaller the title will be displayed.')
-			.addSlider((slider) =>
+			.addSlider((slider) => {
 				slider
 					.setValue(yaml.titleSize)
 					.setLimits(MIN_TITLE_SIZE, MAX_TITLE_SIZE, 1)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						yaml.titleSize = value;
 						updateSettings(
@@ -292,8 +306,9 @@ export async function createOverviewSettings(
 							el, ctx, file,
 							settingsTab, modal,
 						);
-					}),
-			);
+					});
+				showSliderValue(slider);
+			});
 	});
 
 	createOrReplaceSetting(contentEl, 'folder-path', changedSection, (settingEl) => {
@@ -589,19 +604,19 @@ export async function createOverviewSettings(
 		new Setting(settingEl)
 			.setName('File depth')
 			.setDesc('File & folder = +1 depth')
-			.addSlider((slider) =>
+			.addSlider((slider) => {
 				slider
 					.setValue(yaml?.depth || DEFAULT_DEPTH)
 					.setLimits(1, MAX_DEPTH, 1)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						yaml.depth = value;
 						updateSettings(
 							contentEl, yaml, plugin, false,
 							defaultSettings, el, ctx, file,
 						);
-					}),
-			);
+					});
+				showSliderValue(slider);
+			});
 	});
 
 	createOrReplaceSetting(contentEl, 'sort-files', changedSection, (settingEl) => {
