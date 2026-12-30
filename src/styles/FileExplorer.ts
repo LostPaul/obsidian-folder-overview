@@ -356,11 +356,12 @@ export class FileExplorerOverview {
 	): Promise<void> {
 		const { yaml } = folderOverview;
 
-		if (!child.collapsed || !yaml.includeTypes.includes('folder')) {
-			if (yaml.alwaysCollapse) {
-				child.collapsed = true;
-			}
+		// Has to be set before the check below, on the first render `collapsed` is still undefined
+		if (yaml.alwaysCollapse) {
+			child.collapsed = true;
+		}
 
+		if (!child.collapsed || !yaml.includeTypes.includes('folder')) {
 			if (yaml.includeTypes.includes('folder')) {
 				folderTitle?.classList.remove('is-collapsed');
 				const folderChildren = folderElement?.createDiv({
