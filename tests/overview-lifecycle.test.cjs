@@ -57,7 +57,8 @@ test('edit handlers stay bounded through mutations, replacement and remount', ()
   const h = harness();
   const { OverviewBlockLifecycle } = h.load(path.join(base, 'utils/OverviewBlockLifecycle.ts'));
   const el = new h.Element(); let button = new h.Element();
-  el.parentElement = { childNodes: { item: () => button } };
+  // Newer Obsidian versions wrap the button.
+  el.nextElementSibling = { matches: () => false, querySelector: () => button };
   let clicks = 0;
   const child = new OverviewBlockLifecycle(el, () => clicks++);
   for (let i = 0; i < 1000; i++) h.observers[0].fire();
@@ -75,6 +76,31 @@ test('edit handlers stay bounded through mutations, replacement and remount', ()
   for (let i = 0; i < 20; i++) {
     const next = new OverviewBlockLifecycle(el, () => clicks++); next.unload();
     assert.equal(button.listeners.get('click').size, 0);
+  }
+});
+
+test('the edit button may be the next sibling itself', () => {
+  const h = harness();
+  const { OverviewBlockLifecycle } = h.load(path.join(base, 'utils/OverviewBlockLifecycle.ts'));
+  const el = new h.Element(); const button = new h.Element();
+  button.matches = selector => selector === '.edit-block-button';
+  el.nextElementSibling = button;
+  let clicks = 0;
+  new OverviewBlockLifecycle(el, () => clicks++);
+  button.click(); assert.equal(clicks, 1);
+});
+
+test('an overview in a callout does not take itself or its neighbour for the edit button', () => {
+  const h = harness();
+  const { OverviewBlockLifecycle } = h.load(path.join(base, 'utils/OverviewBlockLifecycle.ts'));
+  const el = new h.Element(); const neighbour = new h.Element();
+  neighbour.matches = () => false; neighbour.querySelector = () => null;
+  // A callout has a text node before its first block.
+  el.parentElement = { childNodes: { item: index => [{}, el, {}, neighbour][index] } };
+  for (const next of [null, neighbour]) {
+    el.nextElementSibling = next;
+    new OverviewBlockLifecycle(el, () => assert.fail('opened the settings'));
+    el.click(); neighbour.click();
   }
 });
 
