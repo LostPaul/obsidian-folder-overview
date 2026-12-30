@@ -1,14 +1,21 @@
 import { MarkdownRenderChild } from 'obsidian';
 
 // Share ownership across reprocessing of the same edit button, retaining one handler.
-const editHandlers = new WeakMap<Node, EventListener>();
+const editHandlers = new WeakMap<Element, EventListener>();
+
+/** Finds the edit button that Live Preview puts right after a code block. A callout has none. */
+function findEditButton(el: HTMLElement): Element | null {
+	const next = el.nextElementSibling;
+	if (!next || next.matches('.edit-block-button')) return next;
+	return next.querySelector(':scope > .edit-block-button');
+}
 
 export class OverviewBlockLifecycle extends MarkdownRenderChild {
 	disposed = false;
 
 	constructor(el: HTMLElement, onEdit: () => void) {
 		super(el);
-		let editButton: Node | null | undefined;
+		let editButton: Element | null | undefined;
 		const onClick: EventListener = (event): void => {
 			event.stopImmediatePropagation();
 			event.preventDefault();
@@ -22,7 +29,7 @@ export class OverviewBlockLifecycle extends MarkdownRenderChild {
 		};
 		const bind = (): void => {
 			if (this.disposed) return;
-			const nextButton = el.parentElement?.childNodes.item(1);
+			const nextButton = findEditButton(el);
 			if (nextButton === editButton) return;
 			unbind();
 			editButton = nextButton;
