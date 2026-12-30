@@ -73,11 +73,8 @@
     padding: 0;
 }
 
-.cm-line:has(.fv-link-list-item),
-li:has(.fv-link-list-item),
-.el-ul:has(.fv-link-list-item),
-.cm-line:has(.fv-link-list-start),
-.cm-line:has(.fv-link-list-end),
+/* The first selector beats the core rule .markdown-source-view.mod-cm6 .cm-content > *. */
+.markdown-source-view.mod-cm6 .cm-content > .fv-hide-overview,
 .fv-hide-overview {
-    display: none !important;
+    display: none;
 }

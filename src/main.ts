@@ -15,6 +15,7 @@ import type FolderNotesPlugin from '../../main';
 import { FrontMatterTitlePluginHandler } from './utils/FmtpHandler';
 import { updateAllOverviews } from './utils/functions';
 import { FvIndexDB } from './utils/IndexDB';
+import { registerLinkListHiding } from './utils/LinkListHiding';
 
 const DEBOUNCE_DELAY_MS = 2000;
 
@@ -34,6 +35,7 @@ export default class FolderOverviewPlugin extends Plugin {
 		this.addSettingTab(this.settingsTab);
 		this.settingsTab.display();
 		registerOverviewCommands(this);
+		registerLinkListHiding(this);
 
 		this.app.workspace.onLayoutReady(async () => {
 			this.registerView(FOLDER_OVERVIEW_VIEW, (leaf: WorkspaceLeaf) => {
