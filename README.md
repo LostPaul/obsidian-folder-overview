@@ -20,14 +20,14 @@ This plugin offers the same functionality as the folder overview feature in the 
 ## Discord server
 [For regular updates on Folder overview and my other plugins, join the Discord server to get notified and participate in discussions.](https://discord.gg/4UQEDfQmuH)
 
-## Lifecycle regression tests
+## Development
 
-Run `npm ci` and `npm test` in this repository. The tests execute the TypeScript
-list renderer and Markdown block lifecycle against a synthetic Obsidian host,
-with deterministic timers and no vault access. `npm run repro` prints the active
-refresh subscription count after eight spaced notifications. It should remain
-`[1,1,1,1,1,1,1,1,1]`, rather than the previous `[1,2,4,8,16,32,64,128,256]`.
+This plugin uses code of [Folder notes](https://github.com/LostPaul/obsidian-folder-notes), so it is built and tested
+inside that repository, which has it as a submodule in `src/obsidian-folder-overview`. It has no dependencies of its own.
 
-The production entry point is built from the Folder Notes repository, which
-provides the shared imports. With this revision checked out as its overview
-submodule, run `npm ci`, `npm run fn-build`, and `npm run fv-build` there.
+1. Clone Folder notes with `--recurse-submodules` and run `npm ci` there.
+2. To build, run `npm run fn-build` (Folder notes) or `npm run fv-build` (this plugin) there.
+3. To run the unit tests, run `npm test` in `src/obsidian-folder-overview`. `npm run test:coverage` also shows which
+   lines they run.
+
+The tests are in `test/unit` and run the plugin on an in-memory vault (`obsidian-test-mocks`).

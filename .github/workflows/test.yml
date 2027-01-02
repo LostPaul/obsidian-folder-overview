@@ -1,4 +1,5 @@
-name: Lifecycle regression tests
+# This plugin uses code of Folder notes, so its tests can only run inside that repository.
+name: Test
 
 on:
   pull_request:
@@ -12,10 +13,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out Folder notes
+        uses: actions/checkout@v7
         with:
-          node-version: 22
+          repository: LostPaul/obsidian-folder-notes
+      - name: Check out this repository as its submodule
+        uses: actions/checkout@v7
+        with:
+          path: src/obsidian-folder-overview
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run test:coverage
+        working-directory: src/obsidian-folder-overview
