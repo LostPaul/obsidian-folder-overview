@@ -1,6 +1,6 @@
 import {
 	TFolder, TFile,
-	setIcon, debounce,
+	setIcon, debounce, Keymap,
 	type MarkdownPostProcessorContext,
 	type TAbstractFile,
 } from 'obsidian';
@@ -545,8 +545,8 @@ export class FileExplorerOverview {
 			});
 		}
 
-		fileTitle.onclick = (): void => {
-			plugin.app.workspace.openLinkText(child.path, child.path, true);
+		fileTitle.onclick = (e): void => {
+			plugin.app.workspace.openLinkText(child.path, child.path, Keymap.isModEvent(e));
 		};
 
 		fileTitle.oncontextmenu = (e): void => {
